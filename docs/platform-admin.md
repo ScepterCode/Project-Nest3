@@ -116,6 +116,24 @@ order by a.created_at desc
 limit 100;
 ```
 
+## Signing in as a school admin or tutor
+
+To see exactly what a school admin or tutor sees (to help them, or to check
+something works), open **People**, find them, and choose **Sign in as**.
+This browser switches to their account; an amber banner on every page shows
+whose account you're in, with **Return to my account**.
+
+- Only school admins and tutors, and only accounts that aren't disabled.
+  Not learners, and not other platform admins.
+- Anything you do is really done as them: classes you create, grades you
+  give and messages you send show under their name.
+- Start and end are in the activity log (`impersonation_started`,
+  `impersonation_ended`).
+- Returning doesn't ask for your two-factor code again. The way back lasts
+  2 hours; after that, or after 30 idle minutes, or if you sign out while in
+  their account, sign in to your own account again.
+- Nothing is emailed to them, but their "last signed in" time changes.
+
 ## Programmes
 
 Production projects run inside programmes. There are two kinds:
