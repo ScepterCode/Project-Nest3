@@ -25,6 +25,7 @@ import {
 } from './components/Permissiongate';
 import Link from 'next/link';
 import { Layers, LifeBuoy } from 'lucide-react';
+import { ImpersonationBanner } from '@/components/platform/impersonation-banner';
 
 function DashboardContent({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -125,6 +126,7 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-background">
+      <ImpersonationBanner />
       <div className="print:hidden">
         <Navbar
           children1={

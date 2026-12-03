@@ -285,6 +285,30 @@ function ManagePerson({
     );
   };
 
+  const canSignInAs =
+    (person.role === 'teacher' || person.role === 'institution_admin') &&
+    !person.disabled;
+
+  const signInAs = async () => {
+    const ok = await confirmAction({
+      title: `Sign in as ${who}?`,
+      description: `You'll use ProjectNest as ${who} (${ROLE_LABELS[person.role] ?? person.role}) to see what they see. Anything you do there — creating, editing, deleting, messaging — is really done as them. It's recorded in the activity log, and a banner lets you return to your own account.`,
+      confirmLabel: 'Sign in as them',
+    });
+    if (!ok) return;
+    await run(`Signed in as ${who}`, async () => {
+      const response = await fetch('/api/platform/impersonate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: person.id }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok)
+        throw new Error(data.error || `Request failed (${response.status})`);
+      window.location.assign('/dashboard');
+    });
+  };
+
   return (
     <div className="mt-3 grid gap-4 rounded-md bg-gray-50 p-3 md:grid-cols-3">
       <div className="space-y-2">
@@ -338,6 +362,11 @@ function ManagePerson({
       <div className="space-y-2">
         <Label>Account</Label>
         <div className="flex flex-wrap gap-2">
+          {canSignInAs && (
+            <Button size="sm" onClick={signInAs} disabled={busy}>
+              Sign in as
+            </Button>
+          )}
           <Button
             size="sm"
             variant="outline"
