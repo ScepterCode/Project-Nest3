@@ -20,6 +20,7 @@ import {
   platformRpc,
   sinceText,
 } from '@/lib/platform/client';
+import { SignInAsButton } from '@/components/platform/sign-in-as-button';
 import { confirmAction, errorMessage, toast } from '@/lib/toast';
 
 const NO_SCHOOL = 'none';
@@ -131,6 +132,16 @@ export default function PlatformPeoplePage() {
                     </Link>
                   </Button>
                 )}
+                {(person.role === 'teacher' ||
+                  person.role === 'institution_admin') &&
+                  !person.disabled && (
+                    <SignInAsButton
+                      userId={person.id}
+                      name={person.name ?? person.email}
+                      role={person.role}
+                      className="ml-auto"
+                    />
+                  )}
                 {person.role !== 'system_admin' && (
                   <Button
                     variant="outline"

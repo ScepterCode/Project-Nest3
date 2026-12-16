@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge';
 
 // Rows from platform_tutor_metrics() / school_tutor_metrics()
@@ -67,9 +68,12 @@ export function turnaroundText(hours: number | null) {
 export function TutorMetricsTable({
   tutors,
   showSchool = false,
+  action,
 }: {
   tutors: TutorMetrics[];
   showSchool?: boolean;
+  /** Something to do with each tutor, shown under their name. */
+  action?: (tutor: TutorMetrics) => ReactNode;
 }) {
   if (tutors.length === 0) {
     return <p className="text-sm text-muted-foreground">No tutors yet.</p>;
@@ -131,6 +135,7 @@ export function TutorMetricsTable({
                   {t.classes} class{t.classes === 1 ? '' : 'es'} · {t.students}{' '}
                   students
                 </p>
+                {action && <div className="mt-1">{action(t)}</div>}
               </td>
               <td className="py-2 pr-3">
                 {t.sessions_30d}

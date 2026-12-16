@@ -9,6 +9,7 @@ import {
   useState,
 } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import { readBanner } from '@/lib/platform/impersonation';
 import { User } from '@supabase/supabase-js';
 interface OnboardingStatus {
   isComplete: boolean;
@@ -68,6 +69,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (typeof window !== 'undefined') {
       localStorage.clear();
       sessionStorage.clear();
+    }
+
+    // Signed in as someone by a platform admin: throw away the admin's saved
+    // session too, so nobody else at this computer can resume it.
+    if (typeof document !== 'undefined' && readBanner()) {
+      await fetch('/api/platform/impersonate/stop', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ discard: true }),
+      }).catch(() => undefined);
     }
 
     // Sign out from Supabase

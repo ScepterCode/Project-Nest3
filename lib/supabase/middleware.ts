@@ -7,6 +7,11 @@ import {
   IDLE_TIMEOUT_SECONDS,
 } from '../auth/idle';
 import { dashboardFor, isWithin } from '../auth/dashboards';
+import {
+  BANNER_COOKIE,
+  STASH_COOKIE,
+  STASH_PATH,
+} from '../platform/impersonation';
 
 // Short-lived cache of { role, onboarded } for navigation redirects, so rapid
 // page changes don't each query `users`. Only used to decide redirects; every
@@ -116,6 +121,9 @@ export async function updateSession(request: NextRequest) {
       const response = redirectTo(IDLE_SIGN_OUT_PATH);
       response.cookies.delete(ACTIVITY_COOKIE);
       response.cookies.delete(PROFILE_COOKIE);
+      // A platform admin's way back from "sign in as" ends with it.
+      response.cookies.delete(BANNER_COOKIE);
+      response.cookies.delete({ name: STASH_COOKIE, path: STASH_PATH });
       return response;
     }
     // A page request is activity too.
