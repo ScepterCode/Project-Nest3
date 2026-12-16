@@ -56,6 +56,36 @@ const PROJECT_EXTENSIONS = [
   'procreate',
 ];
 
+/**
+ * Everyday files by extension. Browsers take the type from the device, which
+ * may not know it (no Office installed, many phones) or may use another name
+ * for it (video/avi, audio/x-wav), so the extension decides when the reported
+ * type isn't one the bucket accepts.
+ */
+const TYPE_BY_EXTENSION: Record<string, string> = {
+  pdf: 'application/pdf',
+  doc: 'application/msword',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  ppt: 'application/vnd.ms-powerpoint',
+  pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  odt: 'application/vnd.oasis.opendocument.text',
+  odp: 'application/vnd.oasis.opendocument.presentation',
+  rtf: 'application/rtf',
+  txt: 'text/plain',
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  gif: 'image/gif',
+  webp: 'image/webp',
+  mp4: 'video/mp4',
+  webm: 'video/webm',
+  mov: 'video/quicktime',
+  avi: 'video/x-msvideo',
+  mp3: 'audio/mpeg',
+  wav: 'audio/wav',
+  zip: 'application/zip',
+};
+
 /** For the file picker's `accept`. */
 export const SUBMISSION_ACCEPT = [
   '.pdf',
@@ -107,6 +137,10 @@ export function submissionFileType(file: {
   }
   if (ALLOWED_TYPES.has(file.type)) {
     return { contentType: file.type };
+  }
+  const byExtension = TYPE_BY_EXTENSION[extension(file.name)];
+  if (byExtension) {
+    return { contentType: byExtension };
   }
   return {
     problem:

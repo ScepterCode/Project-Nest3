@@ -1,5 +1,6 @@
 import { Upload } from 'tus-js-client';
 import { createClient } from '@/lib/supabase/client';
+import { writeLastActive } from '@/lib/auth/idle';
 
 /**
  * Uploads large files in 6 MB chunks with Supabase's resumable (TUS)
@@ -25,8 +26,14 @@ function alreadyThere(error: unknown) {
     statusCode?: string | number;
     status?: number;
     message?: string;
+    originalRequest?: { getMethod(): string };
     originalResponse?: { getStatus(): number };
   };
+  // While sending chunks (PATCH), 409 means the server has a different amount
+  // of the file than we thought, not that the file is complete.
+  if (e?.originalRequest && e.originalRequest.getMethod() !== 'POST') {
+    return false;
+  }
   return (
     String(e?.statusCode) === '409' ||
     e?.status === 409 ||
@@ -66,6 +73,25 @@ export async function uploadFile({
         authorization: `Bearer ${session.access_token}`,
         'x-upsert': 'false',
       },
+      // Uploads on a slow connection can outlast the hour a sign-in token
+      // is valid for, so every chunk uses the current one.
+      onBeforeRequest: async request => {
+        const { data } = await supabase.auth.getSession();
+        if (data.session) {
+          request.setHeader(
+            'authorization',
+            `Bearer ${data.session.access_token}`
+          );
+        }
+      },
+      // Retrying "already uploaded" only delays the answer by a minute.
+      onShouldRetry: error => {
+        if (alreadyThere(error)) return false;
+        const status = error.originalResponse?.getStatus() ?? 0;
+        return (
+          status < 400 || status >= 500 || status === 409 || status === 423
+        );
+      },
       uploadDataDuringCreation: true,
       removeFingerprintOnSuccess: true,
       chunkSize: CHUNK_BYTES,
@@ -75,7 +101,11 @@ export async function uploadFile({
         contentType,
         cacheControl: '3600',
       },
-      onProgress: (sent, total) => onProgress?.(total ? sent / total : 0),
+      onProgress: (sent, total) => {
+        // Waiting for an upload isn't being idle: don't sign out halfway.
+        writeLastActive();
+        onProgress?.(total ? sent / total : 0);
+      },
       onSuccess: () => resolve(),
       onError: error => (alreadyThere(error) ? resolve() : reject(error)),
     });

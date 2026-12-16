@@ -333,6 +333,37 @@ const PEOPLE = {
       }
     );
     await step(
+      'learner',
+      'uploads a file and hands it in instead',
+      ['submitted'],
+      async () => {
+        state.file = `${PEOPLE.learner}/${state.assignment}/1-2-walk.mp4`;
+        // Storage inserts the object and reads it back, under these rules.
+        await one(
+          "insert into storage.objects (bucket_id, name) values ('submissions', $1) returning id",
+          [state.file]
+        );
+        const r = await q(
+          "update public.submissions set file_url = $3, link_url = null, content = null, submitted_at = now(), updated_at = now(), status = 'submitted' where assignment_id = $1 and student_id = $2",
+          [state.assignment, PEOPLE.learner, state.file]
+        );
+        expect(r.rowCount === 1, 'nothing updated');
+        state.fileHandedIn = true;
+      }
+    );
+    await step(
+      'tutor',
+      "can open the learner's file",
+      ['fileHandedIn'],
+      async () => {
+        const f = await rows(
+          "select name from storage.objects where bucket_id = 'submissions' and name = $1",
+          [state.file]
+        );
+        expect(f.length === 1, 'file not readable');
+      }
+    );
+    await step(
       'tutor',
       'opens grading and sees the work with the name',
       ['submitted'],

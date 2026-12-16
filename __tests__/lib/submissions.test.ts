@@ -33,6 +33,21 @@ describe('submissionFileType', () => {
   });
 
   it.each([
+    ['essay.docx', '', /wordprocessingml/],
+    ['frames.zip', 'application/octet-stream', /^application\/zip$/],
+    ['clip.AVI', 'video/avi', /^video\/x-msvideo$/],
+    ['voice.wav', 'audio/x-wav', /^audio\/wav$/],
+    ['walk.mp4', '', /^video\/mp4$/],
+  ])(
+    'goes by the extension for %s reported as "%s"',
+    (name, type, expected) => {
+      expect(submissionFileType(file(name, type))).toEqual({
+        contentType: expect.stringMatching(expected),
+      });
+    }
+  );
+
+  it.each([
     ['page.html', 'text/html'],
     ['logo.svg', 'image/svg+xml'],
     ['run.exe', 'application/x-msdownload'],

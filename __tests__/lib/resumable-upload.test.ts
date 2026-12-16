@@ -130,3 +130,25 @@ it('sends large files in resumable 6 MB chunks and resumes an earlier attempt', 
   expect(progress).toHaveBeenCalledWith(0.5);
   expect(upload).not.toHaveBeenCalled();
 });
+
+it('retries a chunk conflict, but not "already uploaded"', async () => {
+  await uploadFile({
+    bucket: 'submissions',
+    path: 'u/a/big.mp4',
+    file: fakeFile(RESUMABLE_FROM_BYTES + 1),
+    contentType: 'video/mp4',
+  });
+  const shouldRetry = tusInstances[0].options.onShouldRetry as unknown as (
+    e: unknown
+  ) => boolean;
+  const failure = (method: string, status: number) => ({
+    message: 'tus: unexpected response',
+    originalRequest: { getMethod: () => method },
+    originalResponse: { getStatus: () => status },
+  });
+  expect(shouldRetry(failure('PATCH', 409))).toBe(true);
+  expect(shouldRetry(failure('POST', 409))).toBe(false);
+  expect(shouldRetry(failure('POST', 403))).toBe(false);
+  expect(shouldRetry(failure('PATCH', 502))).toBe(true);
+  expect(shouldRetry({ message: 'network down' })).toBe(true);
+});
