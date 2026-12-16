@@ -261,10 +261,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
-      // Token refreshes happen hourly and don't change who is signed in;
-      // keep the same user object so pages don't refetch everything.
+      // Same person: keep the same user object so pages don't reload.
+      // Supabase announces TOKEN_REFRESHED hourly, and SIGNED_IN every time
+      // the tab becomes visible again, e.g. after a phone's file picker:
+      // reloading then threw away the file just chosen.
       if (
-        event === 'TOKEN_REFRESHED' &&
+        event !== 'USER_UPDATED' &&
         currentUserId.current === sessionUser.id
       ) {
         return;

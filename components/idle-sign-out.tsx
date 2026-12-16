@@ -7,6 +7,7 @@ import {
   ACTIVITY_COOKIE,
   IDLE_SIGN_OUT_PATH,
   IDLE_TIMEOUT_SECONDS,
+  writeLastActive,
 } from '@/lib/auth/idle';
 
 const ACTIVITY_EVENTS = [
@@ -28,11 +29,6 @@ function readLastActive(): number | null {
     new RegExp(`(?:^|; )${ACTIVITY_COOKIE}=(\\d+)`)
   );
   return match ? Number(match[1]) : null;
-}
-
-function writeLastActive(seconds: number) {
-  const secure = window.location.protocol === 'https:' ? '; Secure' : '';
-  document.cookie = `${ACTIVITY_COOKIE}=${seconds}; Max-Age=${IDLE_TIMEOUT_SECONDS}; Path=/; SameSite=Lax${secure}`;
 }
 
 // Signs the user out after IDLE_TIMEOUT_SECONDS without input in any tab.

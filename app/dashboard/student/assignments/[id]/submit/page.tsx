@@ -91,7 +91,8 @@ export default function SubmitAssignmentPage() {
     if (assignmentId && user) {
       loadAssignmentData();
     }
-  }, [assignmentId, user]);
+    // By id: a new object for the same person must not reset the form.
+  }, [assignmentId, user?.id]);
 
   const loadAssignmentData = async () => {
     if (!user) return;
@@ -270,7 +271,7 @@ export default function SubmitAssignmentPage() {
           .eq('id', existingSubmission.id);
 
         if (updateError) {
-          setError('Failed to update submission');
+          setError(`Couldn't update your submission: ${updateError.message}`);
           return;
         }
       } else {
@@ -279,7 +280,7 @@ export default function SubmitAssignmentPage() {
           .insert(submissionData);
 
         if (insertError) {
-          setError('Failed to submit assignment');
+          setError(`Couldn't hand in your work: ${insertError.message}`);
           return;
         }
       }
@@ -373,7 +374,15 @@ export default function SubmitAssignmentPage() {
               >
                 Back to Assignments
               </Button>
-              <Button variant="outline" onClick={() => setSuccess(false)}>
+              <Button
+                variant="outline"
+                onClick={async () => {
+                  // Reload first, so handing in again updates this work.
+                  setSelectedFile(null);
+                  await loadAssignmentData();
+                  setSuccess(false);
+                }}
+              >
                 View Submission
               </Button>
             </div>

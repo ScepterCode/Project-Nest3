@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '@/contexts/auth-context';
 import { createClient } from '@/lib/supabase/client';
 
@@ -14,16 +14,20 @@ export function useUserRole() {
   const [roleData, setRoleData] = useState<UserRoleData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const loadedFor = useRef<string | null>(null);
 
   const fetchUserRole = async () => {
     if (!user) {
+      loadedFor.current = null;
       setRoleData(null);
       setLoading(false);
       return;
     }
 
     try {
-      setLoading(true);
+      // Layouts show a spinner instead of the page while this is loading,
+      // which discards forms in progress. Only do that for a new person.
+      if (loadedFor.current !== user.id) setLoading(true);
       setError(null);
 
       const supabase = createClient();
@@ -39,17 +43,20 @@ export function useUserRole() {
         setError('Database role required but not accessible');
         setRoleData(null);
       } else {
+        loadedFor.current = user.id;
         setRoleData({
           role: userData.role || 'student',
           institutionId: userData.institution_id,
           departmentId: userData.department_id,
-          onboardingCompleted: userData.onboarding_completed || false
+          onboardingCompleted: userData.onboarding_completed || false,
         });
       }
     } catch (err) {
       console.log('Error fetching user role - database required');
       setRoleData(null);
-      setError(err instanceof Error ? err.message : 'Failed to fetch user role');
+      setError(
+        err instanceof Error ? err.message : 'Failed to fetch user role'
+      );
     } finally {
       setLoading(false);
     }
@@ -57,7 +64,7 @@ export function useUserRole() {
 
   useEffect(() => {
     fetchUserRole();
-  }, [user]);
+  }, [user?.id]);
 
   const refreshRole = async () => {
     if (user) {
@@ -74,8 +81,10 @@ export function useUserRole() {
     role: roleData?.role || 'student',
     isTeacher: roleData?.role === 'teacher',
     isStudent: roleData?.role === 'student',
-    isAdmin: ['department_admin', 'institution_admin', 'system_admin'].includes(roleData?.role || ''),
+    isAdmin: ['department_admin', 'institution_admin', 'system_admin'].includes(
+      roleData?.role || ''
+    ),
     hasRole: (role: string) => roleData?.role === role,
-    hasAnyRole: (roles: string[]) => roles.includes(roleData?.role || '')
+    hasAnyRole: (roles: string[]) => roles.includes(roleData?.role || ''),
   };
 }

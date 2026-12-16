@@ -10,3 +10,9 @@ export const IDLE_TIMEOUT_SECONDS = 30 * 60;
 export const ACTIVITY_COOKIE = 'pn_active';
 
 export const IDLE_SIGN_OUT_PATH = '/auth/login?reason=idle';
+
+/** Records activity (browser only). */
+export function writeLastActive(seconds = Math.floor(Date.now() / 1000)) {
+  const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+  document.cookie = `${ACTIVITY_COOKIE}=${seconds}; Max-Age=${IDLE_TIMEOUT_SECONDS}; Path=/; SameSite=Lax${secure}`;
+}
