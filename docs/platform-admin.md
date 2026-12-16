@@ -119,7 +119,8 @@ limit 100;
 ## Signing in as a school admin or tutor
 
 To see exactly what a school admin or tutor sees (to help them, or to check
-something works), open **People**, find them, and choose **Sign in as**.
+something works), choose **Sign in as** next to their name in **Tutors**, **People**, or a
+school's page (its school admins).
 This browser switches to their account; an amber banner on every page shows
 whose account you're in, with **Return to my account**.
 

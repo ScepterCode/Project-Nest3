@@ -6,6 +6,7 @@ import { ArrowLeft } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { SignInAsButton } from '@/components/platform/sign-in-as-button';
 import { formatDate, platformRpc } from '@/lib/platform/client';
 import { confirmAction, errorMessage, toast } from '@/lib/toast';
 
@@ -148,12 +149,23 @@ export default function PlatformSchoolPage({
             <p className="text-muted-foreground">School admins</p>
             {detail.admins.length ? (
               detail.admins.map(a => (
-                <p key={a.id}>
-                  {a.name ?? a.email}
-                  {a.name && (
-                    <span className="text-muted-foreground"> · {a.email}</span>
-                  )}
-                </p>
+                <div key={a.id} className="mb-2">
+                  <p>
+                    {a.name ?? a.email}
+                    {a.name && (
+                      <span className="text-muted-foreground">
+                        {' '}
+                        · {a.email}
+                      </span>
+                    )}
+                  </p>
+                  <SignInAsButton
+                    userId={a.id}
+                    name={a.name ?? a.email}
+                    role="institution_admin"
+                    className="mt-1 h-7 px-2 text-xs"
+                  />
+                </div>
               ))
             ) : (
               <p>None</p>

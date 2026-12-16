@@ -14,6 +14,7 @@ import {
   TutorMetricsTable,
   toTutorMetrics,
 } from '@/components/delivery/tutor-metrics-table';
+import { SignInAsButton } from '@/components/platform/sign-in-as-button';
 import { platformRpc } from '@/lib/platform/client';
 
 export default function PlatformTutorsPage() {
@@ -73,7 +74,18 @@ export default function PlatformTutorsPage() {
             Only tutors who need attention
           </label>
         </div>
-        <TutorMetricsTable tutors={shown} showSchool />
+        <TutorMetricsTable
+          tutors={shown}
+          showSchool
+          action={t => (
+            <SignInAsButton
+              userId={t.teacher_id}
+              name={t.teacher_name ?? t.teacher_email}
+              role="teacher"
+              className="h-7 px-2 text-xs"
+            />
+          )}
+        />
       </CardContent>
     </Card>
   );
