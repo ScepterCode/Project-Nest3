@@ -34,7 +34,7 @@ export function ImpersonationBanner() {
   };
 
   return (
-    <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-amber-400 px-4 py-2 text-sm text-amber-950 print:hidden">
+    <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-warning px-4 py-2 text-sm text-warning-foreground print:hidden">
       <UserCheck className="h-4 w-4 shrink-0" />
       <span>
         You&apos;re signed in as <strong>{banner.name}</strong> ({banner.role}
@@ -43,7 +43,7 @@ export function ImpersonationBanner() {
       <Button
         size="sm"
         variant="outline"
-        className="h-7 border-amber-950/30 bg-white/70 hover:bg-white"
+        className="h-7 bg-background text-foreground"
         onClick={leave}
         disabled={leaving}
       >
